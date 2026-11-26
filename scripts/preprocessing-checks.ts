@@ -14,7 +14,7 @@ const newDatasets = readdirSync(DATA_DIR)
 	.filter(
 		(item) =>
 			existsSync(`${DATA_DIR}/${item}/${item}.csv`) &&
-			existsSync(`${DATA_DIR}/${item}/${item}.json`)
+			existsSync(`${DATA_DIR}/${item}/${item}.csv-metadata.json`)
 	);
 
 // read in existing big metadata
@@ -56,7 +56,7 @@ for (const ds of newDatasets) {
 		missingDatasets.push(ds);
 	} else {
 		// read in new metadata json
-		const metaPath = `${DATA_DIR}/${ds}/${ds}.json`;
+		const metaPath = `${DATA_DIR}/${ds}/${ds}.csv-metadata.json`;
 		const newMeta = JSON.parse(readFileSync(metaPath, { encoding: 'utf-8' }));
 
 		// read in timestamps for newly downloaded datasets:
