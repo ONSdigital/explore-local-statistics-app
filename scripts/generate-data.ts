@@ -254,7 +254,7 @@ function processFile(file) {
 		console.log(`Cannot find data file ${data_file}`);
 	let indicator_data = loadCsvWithoutBom(`${RAW_DATA_DIR}${data_file}`);
 	const meta_data = JSON.parse(
-		fs.readFileSync(`${RAW_DATA_DIR}${data_file.replace('.csv', '.json')}`)
+		fs.readFileSync(`${RAW_DATA_DIR}${data_file.replace('.csv', '.csv-metadata.json')}`)
 	);
 	const tableSchema = meta_data.tableSchema.columns;
 	const dataset_name = data_file.split('/')[1];
