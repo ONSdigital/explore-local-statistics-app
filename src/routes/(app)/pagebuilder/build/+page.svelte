@@ -47,9 +47,14 @@
 	let selectedAreas = getContext('selectedAreas')();
 	let selectedIndicator = getContext('selectedIndicator')();
 	let chosenComparisonArea = getContext('chosenComparisonArea')();
+	let indicators = $derived(
+		taxData.data.taxonomy.data
+			.filter((ind) => ind.slug !== 'population-by-age-and-sex')
+			.map((ind) => ({ ...ind, id: ind.slug }))
+	);
 	let selection = $derived({
 		areas: $selectedAreas.map((area) => area.areacd),
-		indicator: $selectedIndicator
+		indicator: $selectedIndicator ?? indicators[1]
 	});
 
 	async function getData(indicator, areas, chosenComparisonArea = null) {
@@ -164,12 +169,6 @@
 		clipped = true;
 		setTimeout(() => (clipped = false), 2000);
 	}
-
-	let indicators = $derived(
-		taxData.data.taxonomy.data
-			.filter((ind) => ind.slug !== 'population-by-age-and-sex')
-			.map((ind) => ({ ...ind, id: ind.slug }))
-	);
 
 	function selectIndicator(indicator) {
 		$selectedIndicator = indicator;
@@ -432,7 +431,9 @@
 							to {formatPeriodVerbose(uniquePeriods[uniquePeriods.length - 1], true)}
 						{/if}
 					{/if}.
-					<a href="/indicators/{selection.indicator.slug}">Explore this indicator</a>.
+					{#if selection.indicator}
+						<a href="/indicators/{selection.indicator.slug}">Explore this indicator</a>.
+					{/if}
 				</p>
 			</div>
 			{#if data && !data.message && hasSelectedAreaData}
