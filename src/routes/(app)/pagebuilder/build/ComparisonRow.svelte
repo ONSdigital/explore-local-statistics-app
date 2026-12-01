@@ -455,8 +455,8 @@
 		}
 
 		return sortDirection === 'ascending'
-			? { upperFill: ONScolours.grey75, lowerFill: ONScolours.grey25 }
-			: { upperFill: ONScolours.grey25, lowerFill: ONScolours.grey75 };
+			? { upperFill: ONScolours.black, lowerFill: ONScolours.grey25 }
+			: { upperFill: ONScolours.grey25, lowerFill: ONScolours.black };
 	}
 
 	let valuePeriod = $derived(latestPeriod);
@@ -507,8 +507,7 @@
 		<div class="header-cell"></div>
 		<div class="header-cell" style:margin-left="{labelMargin}px">
 			<button class="table-sort-button" on:click={() => toggleSort('areanm')}>
-				Area
-				<svg
+				Area<svg
 					class="ons-icon"
 					viewBox="0 0 12 19"
 					xmlns="http://www.w3.org/2000/svg"
@@ -532,8 +531,7 @@
 		</div>
 		<div class="header-cell">
 			<button class="table-sort-button" on:click={() => toggleSort('value')}>
-				{formatPeriod(valuePeriod)} value
-				<svg
+				{formatPeriod(valuePeriod)} value<svg
 					class="ons-icon"
 					viewBox="0 0 12 19"
 					xmlns="http://www.w3.org/2000/svg"
@@ -565,9 +563,7 @@
 			>
 				{#if sparklineXDomain[0] !== sparklineXDomain[1]}
 					<button class="table-sort-button" on:click={() => toggleSort('diff')}>
-						Trend {formatPeriod(sparklineXDomain[0])} to {formatPeriod(sparklineXDomain[1])}
-
-						<svg
+						Trend {formatPeriod(sparklineXDomain[0])} to {formatPeriod(sparklineXDomain[1])}<svg
 							class="ons-icon"
 							viewBox="0 0 12 19"
 							xmlns="http://www.w3.org/2000/svg"
@@ -745,6 +741,12 @@
 		stroke: none;
 		border: none;
 		cursor: pointer;
+		padding: 0 0 0.2rem;
+	}
+
+	.table-sort-button:hover {
+		text-decoration: underline solid black 2px;
+		text-underline-position: under;
 	}
 
 	.rows-wrapper {
@@ -865,6 +867,11 @@
 
 	.sparkline-header-inner {
 		width: max-content;
+	}
+
+	.ons-icon {
+		margin-left: 0.2rem;
+		transform: scale(0.9);
 	}
 
 	@media (max-width: 1000px) {
