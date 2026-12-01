@@ -5,7 +5,7 @@
 	import { scaleLinear } from 'd3-scale';
 	import { median } from 'd3-array';
 	import { parsePeriod, parseData } from '$lib/utils';
-	import { Icon, Divider, Table } from '@onsvisual/svelte-components';
+	import { Icon, Divider, Table, Tooltip } from '@onsvisual/svelte-components';
 	import { ONScolours } from '$lib/config';
 	import { flip } from 'svelte/animate';
 	import { sineInOut } from 'svelte/easing';
@@ -656,14 +656,16 @@
 				style:column-gap="{colGap}px"
 			>
 				<div class="highlight-star" style:max-width="{highlightWidth}px" style:margin-left="0px">
-					<button
-						class="highlight-button"
-						class:active={area.areacd === highlightedArea}
-						on:click={() =>
-							(highlightedArea = highlightedArea === area.areacd ? null : area.areacd)}
-					>
-						<StarIcon filled={area.areacd === highlightedArea} size="18"></StarIcon></button
-					>
+					<Tooltip text="Highlight area">
+						<button
+							class="highlight-button"
+							class:active={area.areacd === highlightedArea}
+							on:click={() =>
+								(highlightedArea = highlightedArea === area.areacd ? null : area.areacd)}
+						>
+							<StarIcon filled={area.areacd === highlightedArea} size="18"></StarIcon></button
+						>
+					</Tooltip>
 				</div>
 				<div
 					class="area-name"
@@ -742,6 +744,7 @@
 		background: none;
 		stroke: none;
 		border: none;
+		cursor: pointer;
 	}
 
 	.rows-wrapper {

@@ -261,6 +261,7 @@
 		/* justify-content: center; */
 		box-sizing: border-box;
 		gap: 0.2em;
+		font-size: 16px;
 	}
 	.change-content {
 		display: inline-flex;

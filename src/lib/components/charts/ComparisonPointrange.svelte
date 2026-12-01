@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { scaleLinear } from 'd3-scale';
 	import { ONScolours } from '$lib/config';
+	import { createReadableFromGenerator } from 'documonster/stream';
 
 	let {
 		data,
@@ -49,7 +50,7 @@
 				width={xScale(xDomain[1]) - xScale(xDomain[0])}
 				y={30}
 				height={rowHeight - 60}
-				fill={ONScolours.grey15}
+				fill="rgba(0,0,0,0.11)"
 				opacity="01"
 			>
 			</rect>
