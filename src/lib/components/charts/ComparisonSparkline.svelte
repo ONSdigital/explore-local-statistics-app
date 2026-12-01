@@ -249,8 +249,8 @@
 	}
 	.change-box {
 		flex: 0 0 auto;
-		margin-left: 26px;
-		/* 20px to match column gap, plus 6 to match the diamond padding around the pointrange */
+		margin-left: 12px;
+		/* 20px to match column gap, plus 6 to match the diamond padding around the pointrange (used to be 26px) */
 		padding: 5px;
 		border-radius: 7px;
 	}

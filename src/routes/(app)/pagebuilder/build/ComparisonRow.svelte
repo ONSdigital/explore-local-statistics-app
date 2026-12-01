@@ -335,7 +335,8 @@
 		};
 	});
 
-	const colGap = 20;
+	const colGap = 15;
+	const sparklineColGap = 34;
 	// const labelMargin = $derived(isMobile ? 8 : colGap);
 	const labelMargin = 0;
 	const nColsPreceedingPointrange = 3;
@@ -420,7 +421,8 @@
 			labelWidth +
 			valueWidth +
 			sparklineWidth +
-			colGap * 4 +
+			colGap * 3 +
+			sparklineColGap +
 			rowPadding * 2;
 		return Math.max(120, width - fixed);
 	});
@@ -431,7 +433,8 @@
 			valueWidth +
 			pointRangeWidth +
 			sparklineWidth +
-			colGap * 4 +
+			colGap * 3 +
+			sparklineColGap +
 			rowPadding * 2
 	);
 
@@ -555,7 +558,7 @@
 		</div>
 		<!-- empty header-cell cos there's an extra column -->
 		<div class="header-cell"></div>
-		<div class="header-cell sparkline-header">
+		<div class="header-cell sparkline-header" style:margin-left="{sparklineColGap - colGap}px">
 			<div
 				class="sparkline-header-inner"
 				bind:clientWidth={headerContentWidth}
@@ -693,7 +696,11 @@
 					{noPointrange}
 				/>
 				{#if !area.isMissing}
-					<div class="sparkline-cell" use:updateSparklineWidth={area.areacd}>
+					<div
+						class="sparkline-cell"
+						style:margin-left="{sparklineColGap - colGap}px"
+						use:updateSparklineWidth={area.areacd}
+					>
 						<ComparisonSparkline
 							data={area.rows}
 							yDomain={area.yDomain ?? sparklineYDomain}
@@ -711,7 +718,9 @@
 						/>
 					</div>
 				{:else}
-					<div class="data-unavilable">Data unavailable</div>
+					<div class="data-unavilable" style:margin-left="{sparklineColGap - colGap}px">
+						Data unavailable
+					</div>
 				{/if}
 			</div>
 		{/each}
