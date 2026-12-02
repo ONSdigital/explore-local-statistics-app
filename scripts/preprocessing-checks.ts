@@ -55,21 +55,35 @@ for (const ds of newDatasets) {
 	if (!existingDataset.length) {
 		missingDatasets.push(ds);
 	} else {
-		// read in timestamps for newly downloaded datasets:
-		const timestampPath = `${DATA_DIR}/${ds}/timestamps.json`;
-		const newTimestamps = JSON.parse(readFileSync(timestampPath, { encoding: 'utf-8' }));
-
-		// compare timestamp paths for csvs
-		if (newTimestamps.csvModified != existingDataset[0].extension.dataModified) {
-			editsData.push(ds);
-		}
-		// compare timestamp paths for jsons
-		if (newTimestamps.jsonModified != existingDataset[0].extension.metadataModified)
-			editsMetadata.push(ds);
-
 		// read in new metadata json
 		const metaPath = `${DATA_DIR}/${ds}/${ds}.csv-metadata.json`;
 		const newMeta = JSON.parse(readFileSync(metaPath, { encoding: 'utf-8' }));
+
+		// read in timestamps for newly downloaded datasets:
+		// const timestampPath = `${DATA_DIR}/${ds}/timestamps.json`;
+		// const newTimestamps = JSON.parse(readFileSync(timestampPath, { encoding: 'utf-8' }));
+		const newDataModified = newMeta.metadata.dataModified;
+		const newMetadataModified = newMeta.metadata.metadataModified;
+
+		if (
+			existingDataset[0].extension.metadataModified === existingDataset[0].extension.dataModified
+		) {
+			console.log(
+				existingDataset[0].extension.dataset,
+				'json:',
+				existingDataset[0].extension.metadataModified,
+				'csv:',
+				existingDataset[0].extension.dataModified
+			);
+		}
+
+		// compare timestamp paths for csvs
+		if (newDataModified != existingDataset[0].extension.dataModified) {
+			editsData.push(ds);
+		}
+		// compare timestamp paths for jsons
+		if (newMetadataModified != existingDataset[0].extension.metadataModified)
+			editsMetadata.push(ds);
 
 		// compare geography codes:
 		const newGeographyCodes = newMeta.metadata.geographyCodes;
