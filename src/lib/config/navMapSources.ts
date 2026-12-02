@@ -32,30 +32,30 @@ export default [
 		layer: 'boundaries',
 		minzoom: 4
 	},
-	{
-		id: 'sener',
-		type: 'vector',
-		url: 'https://cdn.ons.gov.uk/maptiles/administrative/2022/sen/v1/boundaries/{z}/{x}/{y}.pbf',
-		layer: 'region'
-	},
+	// {
+	// 	id: 'sener',
+	// 	type: 'vector',
+	// 	url: 'https://cdn.ons.gov.uk/maptiles/administrative/2026/sen/v1/boundaries/{z}/{x}/{y}.pbf',
+	// 	layer: 'region'
+	// },
 	{
 		id: 'senc',
 		type: 'vector',
-		url: 'https://cdn.ons.gov.uk/maptiles/administrative/2022/sen/v1/boundaries/{z}/{x}/{y}.pbf',
+		url: 'https://cdn.ons.gov.uk/maptiles/administrative/2026/sen/{z}/{x}/{y}.pbf',
 		layer: 'constituency'
 	},
 	{
 		id: 'wd',
 		type: 'vector',
-		url: 'https://cdn.ons.gov.uk/maptiles/administrative/2025/wd/{z}/{x}/{y}.pbf',
+		url: 'https://cdn.ons.gov.uk/maptiles/administrative/2026/wd/{z}/{x}/{y}.pbf',
 		layer: 'boundaries',
 		minzoom: 6
 	},
 	{
 		id: 'par',
 		type: 'vector',
-		url: 'https://cdn.ons.gov.uk/maptiles/administrative/2022/par/v1/boundaries/{z}/{x}/{y}.pbf',
-		layer: 'par',
+		url: 'https://cdn.ons.gov.uk/maptiles/administrative/2024/par/{z}/{x}/{y}.pbf',
+		layer: 'boundaries',
 		minzoom: 6
 	},
 	{
