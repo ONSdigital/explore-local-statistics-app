@@ -3,7 +3,7 @@
 	import { goto } from '$app/navigation';
 	import { getName } from '@onsvisual/robo-utils';
 	import { makeCanonicalSlug } from '$lib/api/geo/helpers/areaSlugUtils';
-	import { geoCodesIndexed } from '$lib/config/geoLevels';
+	import { geoLevelsNav } from '$lib/config/geoLevels';
 	import { getNearestRelatedParent } from '$lib/util/linkHelpers';
 	import { areaSelectEvent } from '$lib/utils';
 	import { Hero, Grid, GridCell, Card, Icon } from '@onsvisual/svelte-components';
@@ -16,11 +16,10 @@
 
 	let { data } = $props();
 	let areaProps = $derived(data.area.properties);
+	let children = $derived(areaProps.children.filter((c) => geoLevelsNav[c.key]));
 
-	let selectedChildGroupKey = $derived(areaProps.children[0]?.key || null);
-	let selectedChildGroup = $derived(
-		areaProps.children.find((c) => c.key === selectedChildGroupKey)
-	);
+	let selectedChildGroupKey = $derived(children[0]?.key || null);
+	let selectedChildGroup = $derived(children.find((c) => c.key === selectedChildGroupKey));
 	let indicatorsArea = $derived(getNearestRelatedParent(areaProps));
 
 	function handleSelect(area, interactionType, interactionValue) {
@@ -69,7 +68,7 @@
 		/>
 	</GridCell>
 	<GridCell colspan={3}>
-		<ChildAreas {areaProps} bind:selected={selectedChildGroupKey} />
+		<ChildAreas {areaProps} {children} bind:selected={selectedChildGroupKey} />
 	</GridCell>
 </Grid>
 
