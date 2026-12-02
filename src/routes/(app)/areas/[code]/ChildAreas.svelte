@@ -5,14 +5,14 @@
 	import { makeCanonicalSlug } from '$lib/api/geo/helpers/areaSlugUtils';
 	import { geoCodesIndexed } from '$lib/config/geoLevels';
 
-	let { areaProps, selected = $bindable() } = $props();
+	let { areaProps, children, selected = $bindable() } = $props();
 </script>
 
-{#key areaProps}
-	{#if areaProps.children[0]}
+{#key children}
+	{#if children[0]}
 		<div class="child-areas-tabs">
 			<Tabs bind:selected compact>
-				{#each areaProps.children as childGroup (childGroup.key)}
+				{#each children as childGroup (childGroup.key)}
 					<Tab title={capitalise(pluralise(childGroup.label))} id={childGroup.key} hideTitle>
 						<ul class="list-columns">
 							{#each childGroup.areas as child}
@@ -38,7 +38,7 @@
 					if (e?.detail?.open) selected = e?.detail?.id;
 				}}
 			>
-				{#each areaProps.children as childGroup (childGroup.key)}
+				{#each children as childGroup (childGroup.key)}
 					<AccordionItem
 						title={capitalise(pluralise(childGroup.label))}
 						id="{childGroup.key}-accordion"
