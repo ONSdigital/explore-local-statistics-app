@@ -3,6 +3,14 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width,initial-scale=1" />
+		<script>
+			// The upstream proxy serves `//` URLs without redirecting, so collapse them here
+			if (location.pathname.includes('//')) {
+				location.replace(
+					location.pathname.replace(/\/{2,}/g, '/') + location.search + location.hash
+				);
+			}
+		</script>
 		%sveltekit.head%
 	</head>
 	<body>
