@@ -587,6 +587,19 @@
 </Container>
 
 <style>
+	.loading {
+		opacity: 0.4;
+		pointer-events: none;
+	}
+	.loading-overlay {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		align-items: flex-start;
+		justify-content: center;
+		padding-top: 40px;
+		z-index: 10;
+	}
 	.nowrap {
 		white-space: nowrap;
 	}
