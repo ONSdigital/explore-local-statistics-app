@@ -27,7 +27,7 @@
 	import { makeDataUrl, makeValueFormatter, makePeriodFormatter, parsePeriod } from '$lib/utils';
 	import Spinner from '$lib/components/visuals/Spinner.svelte';
 	import { findNearestSharedParent } from '$lib/api/geo/helpers/findNearestSharedParent';
-	import { getContext, onMount } from 'svelte';
+	import { getContext } from 'svelte';
 	import ComparisonRow from './ComparisonRow.svelte';
 	import Line from '$lib/components/charts/Line.svelte';
 	import { getAreaType } from '$lib/utils';
@@ -52,6 +52,60 @@
 			.filter((ind) => ind.slug !== 'population-by-age-and-sex')
 			.map((ind) => ({ ...ind, id: ind.slug }))
 	);
+	let highlightedArea = $state(null);
+	let customOrder = $state(null);
+
+	function applySharedStateFromHash() {
+		$selectedIndicator =
+			indicators.find((indicator) => indicator.slug === $selectedIndicator?.slug) ?? indicators[1];
+
+		const hash = window.location.hash;
+		if (!hash || hash === '#') return;
+
+		const params = new URLSearchParams(hash.replace(/^#\??/, ''));
+		const sharedAreaCodes = params.get('areas')?.split(',').filter(Boolean);
+		const sharedIndicatorSlug = params.get('indicator');
+		const sharedComparisonCode = params.get('comparison');
+		const sharedHighlight = params.get('highlight');
+		const areaLookup = Object.fromEntries(areas.map((area) => [area.areacd, area]));
+
+		let hashValid = false;
+
+		if (sharedAreaCodes?.length) {
+			const sharedAreas = sharedAreaCodes
+				.map((code) => areaLookup[code.toUpperCase()])
+				.filter(Boolean);
+
+			if (sharedAreas.length) {
+				selectedAreas.set(sharedAreas);
+				hashValid = true;
+			}
+		}
+
+		if (sharedComparisonCode) {
+			const area = areaLookup[sharedComparisonCode.toUpperCase()];
+			if (area) chosenComparisonArea.set(area);
+		}
+
+		if (sharedIndicatorSlug) {
+			const sharedIndicator = indicators.find((ind) => ind.slug === sharedIndicatorSlug);
+			if (sharedIndicator) {
+				selectedIndicator.set(sharedIndicator);
+				hashValid = true;
+			}
+		}
+
+		if (sharedHighlight) highlightedArea = sharedHighlight;
+
+		if (!hashValid) {
+			history.replaceState(null, '', window.location.pathname + window.location.search);
+		}
+	}
+
+	if (browser) {
+		applySharedStateFromHash();
+	}
+
 	let selection = $derived({
 		areas: $selectedAreas.map((area) => area.areacd),
 		indicator: $selectedIndicator ?? indicators[1]
@@ -112,64 +166,6 @@
 			? makeShareUrl(selection.areas, selection.indicator, comparisonArea?.areacd, highlightedArea)
 			: ''
 	);
-
-	async function getSharedFromHash() {
-		const hash = window.location.hash;
-		if (!hash || hash === '#') return;
-
-		const params = new URLSearchParams(hash.replace(/^#\??/, ''));
-		const sharedAreaCodes = params.get('areas')?.split(',').filter(Boolean);
-		const sharedIndicatorSlug = params.get('indicator');
-		const sharedComparisonCode = params.get('comparison');
-		const sharedHighlight = params.get('highlight');
-
-		const lookupUrl = resolve('/api/v1/geo/list?asLookup=true');
-		const lookup = await (await fetch(lookupUrl)).json();
-
-		let hashValid = false;
-
-		if (sharedAreaCodes?.length) {
-			const sharedAreas = sharedAreaCodes
-				.map((areacd) => lookup[areacd])
-				.filter(Boolean)
-				.map((area) => ({ ...area, type: getAreaType(area) || 'null' }));
-
-			if (sharedAreas.length) {
-				selectedAreas.set(sharedAreas);
-				hashValid = true;
-			}
-		}
-
-		if (sharedComparisonCode) {
-			const area = lookup[sharedComparisonCode];
-			if (area) {
-				const sharedComparison = { ...area, type: getAreaType(area) || 'null' };
-				chosenComparisonArea.set(sharedComparison);
-				modalPageState.selectedComparisonArea = sharedComparison;
-			}
-		}
-
-		if (sharedIndicatorSlug) {
-			const sharedIndicator = indicators.find((ind) => ind.slug === sharedIndicatorSlug);
-			if (sharedIndicator) {
-				selectedIndicator.set(sharedIndicator);
-				hashValid = true;
-			}
-		}
-
-		if (sharedHighlight) {
-			highlightedArea = sharedHighlight;
-		}
-
-		if (!hashValid) {
-			history.replaceState(null, '', window.location.pathname + window.location.search);
-		}
-	}
-	onMount(async () => {
-		$selectedIndicator =
-			indicators.find((indicator) => indicator.slug === $selectedIndicator?.slug) ?? indicators[1];
-		await getSharedFromHash();
-	});
 
 	let clipped = $state(false);
 	async function copyShareUrl() {
@@ -334,9 +330,6 @@
 		}
 		return `${selection.indicator.label} is not available for the selected areas.`;
 	});
-
-	let highlightedArea = $state(null);
-	let customOrder = $state(null);
 </script>
 
 {#snippet indicatorRadios(id, items)}
