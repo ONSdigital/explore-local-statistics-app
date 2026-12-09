@@ -81,11 +81,12 @@
 	let formatPeriodVerbose = $derived(makePeriodFormatter(metadata?.periodFormat || 'year', true));
 	let formatValue = $derived(makeValueFormatter(metadata?.decimalPlaces));
 
-	function makeShareUrl(areas, indicator, comparisonAreacd) {
+	function makeShareUrl(areas, indicator, comparisonAreacd, highlighted) {
 		const chunks = [];
 		if (areas.length) chunks.push({ key: 'areas', value: areas.join(',') });
 		if (indicator?.slug) chunks.push({ key: 'indicator', value: indicator.slug });
 		if (comparisonAreacd) chunks.push({ key: 'comparison', value: comparisonAreacd });
+		if (highlighted) chunks.push({ key: 'highlight', value: highlighted });
 
 		return `${window.location.origin}${resolve('/pagebuilder/build')}#?${chunks
 			.map((c) => `${c.key}=${c.value}`)
@@ -107,7 +108,9 @@
 	});
 
 	let shareUrl = $derived(
-		browser ? makeShareUrl(selection.areas, selection.indicator, comparisonArea?.areacd) : ''
+		browser
+			? makeShareUrl(selection.areas, selection.indicator, comparisonArea?.areacd, highlightedArea)
+			: ''
 	);
 
 	async function getSharedFromHash() {
@@ -118,6 +121,7 @@
 		const sharedAreaCodes = params.get('areas')?.split(',').filter(Boolean);
 		const sharedIndicatorSlug = params.get('indicator');
 		const sharedComparisonCode = params.get('comparison');
+		const sharedHighlight = params.get('highlight');
 
 		const lookupUrl = resolve('/api/v1/geo/list?asLookup=true');
 		const lookup = await (await fetch(lookupUrl)).json();
@@ -151,6 +155,10 @@
 				selectedIndicator.set(sharedIndicator);
 				hashValid = true;
 			}
+		}
+
+		if (sharedHighlight) {
+			highlightedArea = sharedHighlight;
 		}
 
 		if (!hashValid) {
