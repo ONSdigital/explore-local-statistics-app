@@ -488,8 +488,22 @@
 			{/if}
 		</div>
 		<!-- -->
+		{@const eagerSlug = $state.eager(selection.indicator?.slug)}
+		{@const loading = eagerSlug !== selection.indicator?.slug}
 
 		<div class="table">
+			<!-- {#if $effect.pending()}
+				<Spinner messag="Loading chart data"></Spinner>
+			{:else if data && !data.message && hasSelectedAreaData} -->
+
+			<!-- {#if $effect.pending()}
+				<Spinner message="Loading chart data" />
+			{/if} -->
+
+			{#if loading}
+				<div class="loading-overlay"><Spinner message="Loading chart data" /></div>
+			{/if}
+
 			{#if data && !data.message && hasSelectedAreaData}
 				{#key selection.indicator?.slug}
 					<ComparisonRow
