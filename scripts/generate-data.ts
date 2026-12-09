@@ -97,6 +97,7 @@ function indicatorToCube(indicator, t, meta_data, tableSchema, dataset_name) {
 	console.log('Processing', indicator, '........');
 	// filter file-level metadata to be indicator level
 	const meta_indicator = meta_data.metadata.indicators.find((d) => d.code === indicator);
+
 	const manifest_metadata_indicator = manifest_metadata
 		.filter(aq.escape((d) => d.dataset === dataset_name && d.code === indicator))
 		.objects();
