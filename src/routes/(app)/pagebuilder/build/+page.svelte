@@ -493,9 +493,6 @@
 				>
 			{/if}
 		</div>
-		<!-- -->
-		<!-- {@const loadingIndicatorSlug = $state.eager($selectedIndicator?.slug)}
-		{@const loading = loadedIndicatorSlug !== loadingIndicatorSlug} -->
 		<div class="table">
 			{#if loading && data}
 				<div class="loading-overlay"><Spinner message="Loading chart data" /></div>
@@ -521,7 +518,7 @@
 				</div>
 			{:else if data && (data.message || !hasSelectedAreaData)}
 				{#if noDataMessage}
-					<div style:margin-top="40px">
+					<div style:margin-top="40px" class:loading>
 						<Notice>
 							<div class="no-data-message">
 								<p style:margin-bottom="0px">{@html noDataMessage}</p>
@@ -530,7 +527,7 @@
 					</div>
 				{/if}
 			{:else if !selectedAreas.length}
-				<div style:margin-top="40px">
+				<div style:margin-top="40px" class:loading>
 					<Notice>
 						<div class="no-data-message">
 							<p style:margin-bottom="0px">
@@ -559,13 +556,6 @@
 					{/each}
 				</p>
 			</div>
-			<!-- <div class="share-link">
-				<h4>Share this page</h4>
-				<Textarea label="Shareable URL" value={shareUrl} hideLabel readonly rows="2" />
-				<Button variant="secondary" on:click={copyShareUrl} small>
-					{clipped ? 'Link copied' : 'Copy link'}
-				</Button>
-			</div> -->
 			<div class="share-link">
 				<button
 					class="ons-btn-link share-button"
