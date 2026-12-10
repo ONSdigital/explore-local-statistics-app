@@ -81,6 +81,7 @@
 	);
 
 	let diff = $derived(data[data.length - 1].value - data[0].value);
+	$inspect(diff);
 	let direction = $derived(
 		data.length === 1 ? 'no time series' : diff === 0 ? 'no change' : diff < 0 ? 'lower' : 'higher'
 	);
@@ -107,6 +108,12 @@
 	let showChangeText = $derived(
 		!isMobile ? true : diff === 0 ? true : data.length === 1 ? true : false
 	);
+
+	//dealing with annoying small changes in the changebox
+	let zero = $derived(formatValue(0));
+	let smallest = $derived(zero.replace(/0$/, '1'));
+	let formatted = $derived(formatValue(Math.abs(diff)));
+	let displayValue = $derived(formatted === zero ? `< ${smallest}` : formatted);
 </script>
 
 {#snippet ribbon(rows, color = ONScolours.grey40, opacity = 0.7)}
@@ -219,8 +226,10 @@
 			>
 				<span class="change-content" bind:clientWidth={changeBoxContentWidth}>
 					{#if diff !== 0}
+						<!-- {#if formatted !== zero} -->
 						<ChangeboxArrow direction={diff > 0 ? 'up' : 'down'} />
-						<strong>{prefix}{formatValue(Math.abs(diff))}{suffix2}</strong>
+						<!-- {/if} -->
+						<strong>{prefix}{displayValue}{suffix2}</strong>
 					{/if}
 					{#if showChangeText}
 						{direction}
