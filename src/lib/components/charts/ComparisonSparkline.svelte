@@ -226,9 +226,9 @@
 			>
 				<span class="change-content" bind:clientWidth={changeBoxContentWidth}>
 					{#if diff !== 0}
-						<!-- {#if formatted !== zero} -->
-						<ChangeboxArrow direction={diff > 0 ? 'up' : 'down'} />
-						<!-- {/if} -->
+						{#if formatted !== zero}
+							<ChangeboxArrow direction={diff > 0 ? 'up' : 'down'} />
+						{/if}
 						<strong>{prefix}{displayValue}{suffix2}</strong>
 					{/if}
 					{#if showChangeText}
