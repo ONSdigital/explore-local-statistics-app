@@ -587,7 +587,7 @@
 
 <style>
 	.loading {
-		opacity: 0.3;
+		opacity: 1.5;
 		pointer-events: none;
 	}
 	.loading-overlay {
