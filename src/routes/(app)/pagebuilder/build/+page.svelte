@@ -124,12 +124,13 @@
 		const metadataUrl = indicator ? resolve(`/api/v1/metadata/indicators/${indicator.slug}`) : null;
 		const metadata = metadataUrl ? await (await fetch(metadataUrl)).json() : null;
 
-		return { data, dataUrl, comparisonArea, metadata };
+		return { data, dataUrl, comparisonArea, metadata, indicatorSlug: indicator?.slug };
 	}
 
-	let { data, dataUrl, comparisonArea, metadata } = $derived(
+	let { data, dataUrl, comparisonArea, metadata, indicatorSlug: loadedIndicatorSlug } = $derived(
 		await getData(selection.indicator, selection.areas, $chosenComparisonArea)
 	);
+	let loading = $derived(loadedIndicatorSlug !== selection.indicator?.slug);
 
 	let formatPeriod = $derived(makePeriodFormatter(metadata?.periodFormat || 'year'));
 	let formatPeriodVerbose = $derived(makePeriodFormatter(metadata?.periodFormat || 'year', true));
@@ -488,38 +489,29 @@
 			{/if}
 		</div>
 		<!-- -->
-		{@const eagerSlug = $state.eager(selection.indicator?.slug)}
-		{@const loading = eagerSlug !== selection.indicator?.slug}
-
 		<div class="table">
-			<!-- {#if $effect.pending()}
-				<Spinner messag="Loading chart data"></Spinner>
-			{:else if data && !data.message && hasSelectedAreaData} -->
-
-			<!-- {#if $effect.pending()}
-				<Spinner message="Loading chart data" />
-			{/if} -->
-
-			{#if loading}
+			{#if loading && data}
 				<div class="loading-overlay"><Spinner message="Loading chart data" /></div>
 			{/if}
 
 			{#if data && !data.message && hasSelectedAreaData}
-				{#key selection.indicator?.slug}
-					<ComparisonRow
-						{data}
-						{filteredData}
-						{metadata}
-						selectedAreas={$selectedAreas}
-						{comparisonArea}
-						{formatValue}
-						{formatPeriod}
-						selectedPeriod={timePageState.selectedPeriodRange[1]}
-						{uniquePeriods}
-						bind:highlightedArea
-						bind:customOrder
-					/>
-				{/key}
+				<div class:loading>
+					{#key selection.indicator?.slug}
+						<ComparisonRow
+							{data}
+							{filteredData}
+							{metadata}
+							selectedAreas={$selectedAreas}
+							{comparisonArea}
+							{formatValue}
+							{formatPeriod}
+							selectedPeriod={timePageState.selectedPeriodRange[1]}
+							{uniquePeriods}
+							bind:highlightedArea
+							bind:customOrder
+						/>
+					{/key}
+				</div>
 			{:else if data && (data.message || !hasSelectedAreaData)}
 				{#if noDataMessage}
 					<div style:margin-top="40px">
