@@ -130,7 +130,6 @@
 	let { data, dataUrl, comparisonArea, metadata, indicatorSlug: loadedIndicatorSlug } = $derived(
 		await getData(selection.indicator, selection.areas, $chosenComparisonArea)
 	);
-	let loading = $derived(loadedIndicatorSlug !== selection.indicator?.slug);
 
 	let formatPeriod = $derived(makePeriodFormatter(metadata?.periodFormat || 'year'));
 	let formatPeriodVerbose = $derived(makePeriodFormatter(metadata?.periodFormat || 'year', true));
@@ -489,6 +488,8 @@
 			{/if}
 		</div>
 		<!-- -->
+		{@const loadingIndicatorSlug = $state.eager($selectedIndicator?.slug)}
+		{@const loading = loadedIndicatorSlug !== loadingIndicatorSlug}
 		<div class="table">
 			{#if loading && data}
 				<div class="loading-overlay"><Spinner message="Loading chart data" /></div>
