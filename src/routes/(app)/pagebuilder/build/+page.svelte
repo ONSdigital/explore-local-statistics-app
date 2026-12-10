@@ -127,9 +127,13 @@
 		return { data, dataUrl, comparisonArea, metadata, indicatorSlug: indicator?.slug };
 	}
 
-	let { data, dataUrl, comparisonArea, metadata, indicatorSlug: loadedIndicatorSlug } = $derived(
-		await getData(selection.indicator, selection.areas, $chosenComparisonArea)
-	);
+	let {
+		data,
+		dataUrl,
+		comparisonArea,
+		metadata,
+		indicatorSlug: loadedIndicatorSlug
+	} = $derived(await getData(selection.indicator, selection.areas, $chosenComparisonArea));
 
 	let formatPeriod = $derived(makePeriodFormatter(metadata?.periodFormat || 'year'));
 	let formatPeriodVerbose = $derived(makePeriodFormatter(metadata?.periodFormat || 'year', true));
@@ -422,7 +426,9 @@
 				</div>
 			{/each}
 		{/snippet}
-		<div class="above-table">
+		{@const loadingIndicatorSlug = $state.eager($selectedIndicator?.slug)}
+		{@const loading = loadedIndicatorSlug !== loadingIndicatorSlug}
+		<div class="above-table" class:loading>
 			<div class="indicator-info">
 				<h2>{selection?.indicator?.label}</h2>
 				<p class="content-subtitle">
@@ -488,8 +494,8 @@
 			{/if}
 		</div>
 		<!-- -->
-		{@const loadingIndicatorSlug = $state.eager($selectedIndicator?.slug)}
-		{@const loading = loadedIndicatorSlug !== loadingIndicatorSlug}
+		<!-- {@const loadingIndicatorSlug = $state.eager($selectedIndicator?.slug)}
+		{@const loading = loadedIndicatorSlug !== loadingIndicatorSlug} -->
 		<div class="table">
 			{#if loading && data}
 				<div class="loading-overlay"><Spinner message="Loading chart data" /></div>
@@ -581,7 +587,7 @@
 
 <style>
 	.loading {
-		opacity: 0.4;
+		opacity: 0.3;
 		pointer-events: none;
 	}
 	.loading-overlay {
