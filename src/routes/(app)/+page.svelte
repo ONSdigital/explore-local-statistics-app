@@ -33,14 +33,19 @@
 	}
 </script>
 
-<Hero title="Explore local statistics" background="var(--ons-color-branded-tint)" height={230}>
+<Hero
+	// width={'wider'}
+	title="Explore local statistics"
+	background="var(--ons-color-branded-tint)"
+	height={230}
+>
 	<UKMap />
 	<p class="ons-hero__text">
 		Find, compare and visualise statistics about places in the United Kingdom.
 	</p>
 </Hero>
 
-<Grid marginTop id="nav-cards" colWidth="wide">
+<Grid marginTop id="nav-cards" colWidth="medium">
 	<Card title="Find an area" mode="featured">
 		<label for="search" style:display="block" style:margin-bottom="28px"
 			>Search for a postcode, local authority, region, parliamentary constituency or other named
@@ -183,6 +188,17 @@
 <style>
 	.no-wrap {
 		white-space: nowrap;
+	}
+	:global(#nav-cards .ons-card) {
+		display: flex;
+		flex-direction: column;
+	}
+	:global(#nav-cards .ons-card > .ons-btn),
+	:global(#nav-cards .ons-card > .search-form) {
+		margin-top: auto;
+	}
+	:global(#nav-cards .ons-card > .ons-btn) {
+		align-self: flex-start;
 	}
 	:global(#nav-cards .ons-btn__inner) {
 		height: 40px;
