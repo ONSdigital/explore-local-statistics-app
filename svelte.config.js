@@ -19,7 +19,10 @@ const config = {
 		adapter: adapter,
 		paths: {
 			assets: assetsPath,
-			base: basePath
+			base: basePath,
+			// Absolute links: the upstream proxy collapses `//` before the app sees it, so relative
+			// links resolved against a browser URL containing `//` would propagate it site-wide.
+			relative: false
 		},
 		// only set the app version if we are given one
 		...(appVersion && { version: { name: appVersion } })
