@@ -30,7 +30,10 @@
 		"meta:sitemap": "tsx ./scripts/generate-sitemap.ts",
 		"meta:redirects": "tsx ./scripts/make-redirects.ts",
 		"data:ingest": "npm run data:download && npm run data:checks",
-		"data:build": "npm run data:generate && npm run data:spreadsheets && npm run meta:sitemap"
+		"data:build": "npm run data:generate && npm run data:spreadsheets && npm run meta:sitemap",
+		"release:prepare": "tsx ./scripts/release-prepare.ts",
+		"release:check": "tsx ./scripts/release-check.ts",
+		"release:backfill": "tsx ./scripts/release-backfill.ts"
 	},
 	"devDependencies": {
 		"@mapbox/tilebelt": "^2.0.3",

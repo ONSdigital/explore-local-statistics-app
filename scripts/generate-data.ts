@@ -1,5 +1,6 @@
 import * as aq from 'arquero';
 import fs, { readFileSync, writeFileSync } from 'fs';
+import { execFileSync } from 'child_process';
 import { descending } from 'd3-array';
 import { loadCsvWithoutBom } from './util/io.ts';
 import { itlsMap } from '../src/lib/config/geoLevels.ts';
@@ -396,9 +397,23 @@ const areasInDataOutput = './src/lib/data/areas-in-data.json';
 writeFileSync(areasInDataOutput, JSON.stringify(areasInDataLookup));
 console.log(`Wrote ${areasInDataOutput}.`);
 
+// Recorded for the release log (see scripts/release-prepare.ts); download-data copies the data
+// repo's .git into RAW_DATA_DIR, so this is the commit the data was built from.
+function getDataCommit() {
+	try {
+		return execFileSync('git', ['rev-parse', 'HEAD'], {
+			cwd: RAW_DATA_DIR,
+			encoding: 'utf8'
+		}).trim();
+	} catch {
+		return null;
+	}
+}
+
 // Generate JSON file with summary stats/data
 const summaryData = {
 	lastUpdate: cube.updated,
+	dataCommit: getDataCommit(),
 	datasetCount: cube.link.item.length,
 	univariateCount: cube.link.item.filter((ds) => !ds.extension.isMultivariate).length,
 	topics: Array.from(new Set(cube.link.item.map((ds) => ds.extension.topic))).map((t) => ({

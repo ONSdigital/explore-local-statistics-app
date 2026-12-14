@@ -86,7 +86,60 @@ On your update branch, edit the `scripts/config/data-repo-version.json` file aga
 
 Commit and push your changes in VS Code.
 
-Open a pull request in Github to merge the app update branch into `develop`. Use the #els-developers slack channel to notify others to approve the PR. Once approved and ready to go live, open a PR to merge `main <-- develop`. Once approved and merged, notify the team that the app is ready to be pushed to live.
+Open a pull request in Github to merge the app update branch into `develop`. Use the #els-developers slack channel to notify others to approve the PR. Once approved and ready to go live, record the release ([Step 7](#step-7---record-the-release)), then open a PR to merge `main <-- develop`. Once approved and merged, notify the team that the app is ready to be pushed to live.
+
+## Step 7 - Record the release
+
+Each release of the app is recorded in `src/lib/data/releases.json`, newest first, with its date and the indicators that were added or changed. This is separate from the publication dates on the datasets themselves. Update branches and preview links don't need this step - it's done once per release, on `develop`, when everything for the release has been merged.
+
+### Prepare the release
+
+On `develop`, with all update branches for the release merged and `npm run data:build` run, use:
+
+```
+git fetch --tags origin
+npm run release:prepare -- --date 2026-12-14
+```
+
+Use the date the release will go live, not today's date. The script compares the built data with the last release (the latest `release/*` tag, or `origin/main`) and writes a release to `releases.json`. Check the output looks right, optionally add a `summary` or item `note`, and include the file in the `main <-- develop` PR.
+
+- It's safe to re-run, e.g. after a late fix or if the go-live date changes before the PR is merged. It replaces the pending release and keeps any `summary` and `note` you've added.
+- If the data hasn't changed since the last release (e.g. a code-only release), no release is created.
+- A second release on the same day gets the id `YYYY-MM-DD-2`.
+- `npm run release:check` checks `releases.json` is valid and matches the built data. Run it before merging into `main`.
+
+Each indicator's `changes` can include:
+
+| Change       | Meaning                                                                |
+| ------------ | ---------------------------------------------------------------------- |
+| `added`      | New indicator                                                          |
+| `removed`    | Indicator no longer in the app                                         |
+| `new-period` | Data for a later time period (the new latest period is in `period`)    |
+| `revised`    | Values changed without a new latest period                             |
+| `geography`  | Geography year, levels or area types changed                           |
+| `metadata`   | Label, subtitle, description, caveats, source, unit or subtext changed |
+
+Renamed indicators (listed in `scripts/config/slug_changes.csv`) are shown as changed with a `previousSlug`, not as removed and added.
+
+### If the go-live date changes after merging to main
+
+Edit the release's `id` and `date` in `releases.json` on `develop` (or re-run `release:prepare` with `--baseline` set to the previous release's tag) and merge `develop` into `main` again before deploying. Don't change a release's `id` once it's live.
+
+### Tag the release at go-live
+
+When the release goes live, tag the merge commit on `main` with the release id:
+
+```
+git fetch origin
+git tag release/2026-12-14 origin/main
+git push origin release/2026-12-14
+```
+
+The app doesn't read tags - the date users see comes from `releases.json`. The tag records exactly which commit was released, and is the baseline for the next `release:prepare`. Always merge `develop` into `main` with a merge commit (not squash or rebase), so the two branches don't diverge.
+
+### Release history
+
+Releases before December 2026 were rebuilt from the merges to `main` with `npm run release:backfill` (a one-off script). These have `"backfilled": true`: their dates are merge dates, so may be a day or so before they actually went live.
 
 ## Notes
 

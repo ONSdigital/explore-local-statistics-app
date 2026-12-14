@@ -31,6 +31,8 @@ The app does not fetch data live — all indicator/geo data is pre-processed int
 6. `npm run meta:sitemap` — generates the sitemap
    (4–6 combined: `npm run data:build`)
 
+Each release is recorded in `src/lib/data/releases.json` by `npm run release:prepare -- --date YYYY-MM-DD` (run on `develop` before merging to `main`), which compares the built data with the last release (latest `release/*` tag or `origin/main`); `npm run release:check` validates it. Fingerprinting/diffing logic is in `src/lib/util/releases.ts`, git/IO helpers in `scripts/util/releases.ts`. Process and change types are documented under "Step 7" in `scripts/managing-updates.md`.
+
 Geo boundary/area data has its own pipeline: `npm run geo:generate` (`scripts/make-geo-data.ts`) and `npm run geo:clusters` (`scripts/make-clusters.ts`), combined as `npm run geo:all`.
 
 The full data-update workflow (branching, editing the manifest, QA, going live) is documented in `scripts/managing-updates.md` — read it before touching anything under `scripts/` or `scripts/config/`.
