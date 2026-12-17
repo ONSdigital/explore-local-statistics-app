@@ -53,7 +53,7 @@
 <Hero
 	title={data.indicator.label}
 	cls="indicator-hero"
-	width="medium"
+	width="wider"
 	titleBadge={{
 		label: data.indicator.experimentalStatistic
 			? 'Official statistics in development'
@@ -91,7 +91,7 @@
 	</div>
 </Hero>
 
-<NavSections cls="wider-nav-sections" marginTop>
+<NavSections width="wider" cls="wider-nav-sections" marginTop>
 	{#if data.indicator.confidenceIntervals}
 		<Notice cls="ons-u-mb-xs">
 			You can switch on an upper and lower range for each estimate, also known as <a
@@ -222,5 +222,8 @@
 	:global(.indicator-hero) {
 		position: relative;
 		z-index: 10;
+	}
+	:global(.ons-nav-sections-toc) {
+		max-width: 350px;
 	}
 </style>

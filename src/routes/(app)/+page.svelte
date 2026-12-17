@@ -33,14 +33,19 @@
 	}
 </script>
 
-<Hero title="Explore local statistics" background="var(--ons-color-branded-tint)" height={230}>
+<Hero
+	width="wider"
+	title="Explore local statistics"
+	background="var(--ons-color-branded-tint)"
+	height={230}
+>
 	<UKMap />
 	<p class="ons-hero__text">
 		Find, compare and visualise statistics about places in the United Kingdom.
 	</p>
 </Hero>
 
-<Grid marginTop id="nav-cards" colWidth="wide">
+<Grid marginTop id="nav-cards" colWidth="wide" width="wider">
 	<Card title="Find an area" mode="featured">
 		<label for="search" style:display="block" style:margin-bottom="28px"
 			>Search for a postcode, local authority, region, parliamentary constituency or other named
@@ -70,7 +75,7 @@
 	</Card>
 </Grid>
 
-<Section>
+<Section width="wider">
 	<p>
 		You can also start your search from
 		<a href={resolve(`/areas/E92000001-england`)}>England</a>,
@@ -81,9 +86,9 @@
 	</p>
 </Section>
 
-<Divider hr="full" />
+<Divider width="wider" hr="full" />
 
-<Section title="Other sources of local statistics">
+<Section width="wider" title="Other sources of local statistics">
 	<p>
 		Wales, Scotland and Northern Ireland also have their own producers of official statistics (links
 		open in a new tab).
@@ -109,7 +114,7 @@
 		</Li>
 	</List>
 </Section>
-<Section title="Get the data">
+<Section width="wider" title="Get the data">
 	<p>
 		You can download all of the data available on the Explore Local Statistics service in an
 		<a
@@ -147,7 +152,7 @@
 		>.
 	</p>
 </Section>
-<Section title="About these pages">
+<Section width="wider" title="About these pages">
 	<p>These pages are part of the Explore Subnational Statistics (ESS) service.</p>
 
 	<p>
@@ -177,5 +182,8 @@
 	}
 	:global(#nav-cards .ons-btn__inner) {
 		height: 40px;
+	}
+	:global(.ons-section__text) {
+		max-width: 768px;
 	}
 </style>

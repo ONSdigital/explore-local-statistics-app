@@ -63,13 +63,15 @@
 	<meta property="og:image:type" content="image/png" />
 </svelte:head>
 
-<AnalyticsBanner {analyticsId} {analyticsProps} pageViewEnabled={false} />
+<AnalyticsBanner {analyticsId} {analyticsProps} pageViewEnabled={false} width="wider" />
 <Header
+	width="wider"
 	headerBorder={!page.data.breadcrumbBackground}
 	menuBorder={page.data.breadcrumbBackground === 'var(--ons-color-branded-tint)'}
 />
 {#if page.data.breadcrumbLinks}
 	<Breadcrumb
+		width="wider"
 		links={page.data.breadcrumbLinks}
 		background={page.data.breadcrumbBackground || null}
 		cls={page.data.breadcrumbClass || null}
@@ -78,7 +80,7 @@
 <Main>
 	<slot />
 </Main>
-<Footer />
+<Footer width="wider" />
 
 <style>
 	:global(a:focus > svg.logo) {

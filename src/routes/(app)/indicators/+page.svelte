@@ -20,7 +20,7 @@
 </script>
 
 <Hero
-	width="medium"
+	width="wider"
 	title="Local indicators"
 	cls="titleblock-transparent"
 	background="var(--ons-color-banner-bg)"
@@ -45,7 +45,7 @@
 	</p>
 {/snippet}
 
-<NavSections cls="nav-sections" marginTop>
+<NavSections width="wider" cls="nav-sections" marginTop>
 	{#each data.taxonomy.data as theme}
 		<NavSection title={theme.label} id={theme.slug}>
 			{#each theme.children as child}
@@ -76,5 +76,9 @@
 		border-top: 1px solid #ddd;
 		margin-top: 1.5em;
 		padding-top: 1em;
+		max-width: 768px;
+	}
+	:global(.ons-nav-sections-toc) {
+		max-width: 350px;
 	}
 </style>
