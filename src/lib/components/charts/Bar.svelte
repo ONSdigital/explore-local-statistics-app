@@ -44,7 +44,7 @@
 		})
 	);
 
-	const maxHeight = 500;
+	const maxHeight = 620;
 	const maxBarHeight = 25;
 	const barGapRatio = $derived(_data.array.length > 100 ? 0 : 0.5);
 	const minSelectedBarHeight = 10; // Number of pixels

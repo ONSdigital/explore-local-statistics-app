@@ -37,13 +37,13 @@
 		ariaLabel: `Area code: ${areaProps.areacd}`,
 		color: '#003c57'
 	}}
-	width="medium"
+	width="wider"
 	cls="titleblock-transparent"
 >
 	<AreaLede {areaProps} />
 </Hero>
 
-<Grid marginTop>
+<Grid width="wider" marginTop>
 	<div class="ons-grid__col ons-col-4@l grid-cell-flex">
 		{#if areaProps.areacd !== 'K02000001'}
 			<IndicatorsCard areaProps={indicatorsArea} />
@@ -73,7 +73,7 @@
 </Grid>
 
 {#if data.productLinks.length > 0}
-	<Grid title="Explore statistics about {getName(areaProps, 'the')}">
+	<Grid width="wider" title="Explore statistics about {getName(areaProps, 'the')}">
 		{#each data.productLinks as link}
 			{#if link.title === 'Local indicators'}
 				<Card title={link.title} mode="featured" href={resolve(link.href)} headingTag="h3">

@@ -30,7 +30,7 @@
 	const pointRadius = 5;
 	const dodgedLabelGap = 26;
 
-	let height = $derived(500 + (extendHeight ?? 0));
+	let height = $derived(620 + (extendHeight ?? 0));
 	let width = $state(680);
 	let leftMargin = $state(0);
 	let yTickLabelWidths = $state({});

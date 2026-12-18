@@ -83,7 +83,7 @@
 
 <div class="titleblock-container">
 	<Hero
-		width="medium"
+		width="wider"
 		title="Local indicators for {getName(areaProps, 'the')}"
 		background="var(--ons-color-banner-bg)"
 	>
@@ -119,7 +119,7 @@
 
 <AreaChangeNotice {areaProps} />
 
-<Grid marginTop>
+<Grid width="wider" marginTop cls="big-numbers-grid">
 	{#each ['population-count', 'five-year-population-change', 'median-age'].filter((slug) => slug in data.metadata) as slug}
 		<BigNumber
 			indicator={slug}
@@ -147,7 +147,7 @@
 	/>
 {/snippet}
 
-<NavSections cls="wider-nav-sections">
+<NavSections width="wider" cls="wider-nav-sections">
 	<div class="indicators-nav-sections">
 		<div class="legend-sticky">
 			<AreasLegend
@@ -289,5 +289,8 @@
 			width: 75% !important;
 			max-width: 75% !important;
 		}
+	}
+	:global(.big-numbers-grid > .ons-grid) {
+		justify-content: center;
 	}
 </style>

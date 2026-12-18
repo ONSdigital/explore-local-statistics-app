@@ -131,11 +131,11 @@
 		{/each}
 	</div>
 	{#if data.indicator.caveats.length > 0}
-		<NavSection title="About these estimates">
+		<NavSection cls="reduced-width" title="About these estimates">
 			<p>{@html caveats}</p>
 		</NavSection>
 	{/if}
-	<NavSection title="Get the data">
+	<NavSection cls="reduced-width" title="Get the data">
 		<p>
 			You can download this dataset in an <a
 				href={resolve(`/api/v1/data/${data.indicator.slug}.xlsx?time=all`)}
@@ -206,7 +206,7 @@
 			>.
 		</p>
 	</NavSection>
-	<NavSection title="Other indicators">
+	<NavSection cls="reduced-width" title="Other indicators">
 		<p>
 			{data.indicator.label} is one of
 			<strong>{data.summaryStats.univariateCount} local indicators</strong>
@@ -225,5 +225,8 @@
 	}
 	:global(.ons-nav-sections-toc) {
 		max-width: 350px;
+	}
+	:global(.reduced-width) {
+		max-width: 768px;
 	}
 </style>

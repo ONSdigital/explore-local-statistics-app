@@ -35,7 +35,7 @@
 			metadata.decimalPlaces
 		)
 	);
-	let height = $derived(500 + (extendHeight ?? 0));
+	let height = $derived(620 + (extendHeight ?? 0));
 
 	function buildDivergingColors(breaks) {
 		const nBins = breaks.length - 1;

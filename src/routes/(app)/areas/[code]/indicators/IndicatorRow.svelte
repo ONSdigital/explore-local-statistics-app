@@ -295,10 +295,10 @@
 
 	@media (min-width: 768px) {
 		.indicator-beeswarm {
-			max-width: 470px;
+			max-width: 620px;
 		}
 		.indicator-sparkline {
-			width: 200px;
+			width: 250px;
 		}
 	}
 	.indicator-row :global(svg) {
