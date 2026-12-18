@@ -34,6 +34,12 @@ and add a line to `DECISIONS.md`.
 | API  | Shorten the comment in `data.[format]/+server.ts`  | The XLSX branch's comment narrates the streaming change; the detail is now in DECISIONS.md                                                                                                                                                                                                                                              |
 | API  | `handleError` hook                                 | Commented out in `src/hooks.server.ts` because it broke the custom logger                                                                                                                                                                                                                                                               |
 
+## Data pipeline
+
+| Area          | Item                                    | Notes                                                                                                                                                                                                                                                            |
+| ------------- | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Data pipeline | Remove or retire `generate-metadata.ts` | No longer run since the data repo supplies CSVW metadata (DECISIONS.md, 1 Sep 2026). Decide whether to delete it, the `data:metadata` script, `colLookup`/`definedPeriodFormats` in `util/config.ts` and the commented-out `getTimestamps` in `download-data.ts` |
+
 ## Front end
 
 | Area      | Item                                  | Notes                                                                                                                                                                                                                       |

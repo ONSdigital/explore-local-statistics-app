@@ -83,9 +83,13 @@ true, the default) is every actual GSS code at that level.
 
 ## `GET /api/v1/geo/lookup/{code}`
 
-Full metadata for one area: name, bounding box, centroid, parent type/group codes, and its
-children (grouped by level — a much finer-grained set of levels than the five above, going all
-the way down to electoral wards, middle- and lower-layer super output areas, and output areas).
+Full metadata for one area: name, boundary, bounding box, centroid, area, type/group codes,
+parents, and its children grouped by level. The response is passed through as the upstream source
+provides it, so the child groups cover a much finer-grained set of levels than the five above
+(electoral wards, MSOAs and so on), including some that are not used anywhere else in the API,
+such as built-up areas (`bua`) and travel to work areas (`ttwa`). The app's area page shows only
+the groups whose `key` is a navigation level. Fields not shown in the example below include
+`areakm2`, `child_typecds`, `parents` and the area's `oa21cds`/`lsoa21cds`/`msoa21cds`.
 **Fetches from an external source at request time** — see
 [Conventions](./README.md#external-data-endpoints-different-failure-mode). No query parameters
 accepted (any are rejected with `400`).
@@ -111,6 +115,11 @@ GET /api/v1/geo/lookup/E07000148
 				"key": "wd",
 				"label": "Electoral ward",
 				"areas": [{ "areacd": "E05012901", "areanm": "Bowthorpe" }, "..."]
+			},
+			{
+				"key": "bua",
+				"label": "Built-up area",
+				"areas": ["..."]
 			},
 			{
 				"key": "msoa",
@@ -165,7 +174,7 @@ GET /api/v1/geo/related/E07000148
 ```json
 {
 	"parents": [{ "areacd": "E10000020", "areanm": "Norfolk" }, "..."],
-	"children": [{ "key": "wd", "label": "Electoral ward", "areas": ["..."] }, "..."],
+	"children": [],
 	"siblings": { "parent": { "areacd": "E10000020", "areanm": "Norfolk" }, "siblings": ["..."] },
 	"similar": [{ "key": "global", "label": "All indicators", "similar": ["..."] }, "..."]
 }

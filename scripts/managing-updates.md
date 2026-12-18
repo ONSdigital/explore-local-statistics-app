@@ -32,7 +32,7 @@ Use the npm command:
 
 `npm run data:ingest`
 
-This will run the scripts to download the data from the specified data repo branch, generate the csvw metadata json for each dataset, and run the pre-flight checks.
+This will run the scripts to download the data (including each dataset's csvw metadata json) from the specified data repo branch, and run the pre-flight checks.
 
 ## Step 4 - Check the changes
 

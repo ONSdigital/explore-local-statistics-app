@@ -38,7 +38,7 @@ The work splits fairly cleanly into three parts:
 ```mermaid
 flowchart LR
     subgraph A["A. Data pipeline (scripts/, run by hand)"]
-        Raw["explore-local-statistics-data repo<br/>CSVW datasets"] --> Ingest["data:ingest<br/>download, metadata, checks"]
+        Raw["explore-local-statistics-data repo<br/>CSVW datasets"] --> Ingest["data:ingest<br/>download, checks"]
         Ingest --> Build["data:build<br/>cube, spreadsheets, sitemap"]
         GeoSrc["uk-topojson, geo-scripts,<br/>cluster CSVs"] --> GeoBuild["geo:all"]
     end
@@ -94,19 +94,24 @@ scripts do, not when to run them.
 
 Raw indicator data is maintained by the data team in the
 [explore-local-statistics-data](https://github.com/ONSdigital/explore-local-statistics-data) repo,
-one folder per dataset, each holding a CSV and a metadata JSON file.
+one folder per dataset, each holding a CSV and its CSVW metadata file
+(`{dataset}.csv-metadata.json`, which includes the data and metadata modified dates).
 
 | Step | Command                     | Script                     | What it does                                                                                                                                                                                                                             |
 | ---- | --------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1    | `npm run data:download`     | `download-data.ts`         | Clones the data repo at the branch (and optionally commit) named in `scripts/config/data-repo-version.json` into `scripts/raw-data/`, and records each file's last-commit date as `timestamps.json`                                      |
-| 2    | `npm run data:metadata`     | `generate-metadata.ts`     | Writes a CSVW metadata file for each dataset: maps raw column names to standard ones (`util/config.ts`), infers geographies, period format and frequency, and flags multivariate datasets                                                |
-| 3    | `npm run data:checks`       | `preprocessing-checks.ts`  | Compares the incoming data with the current `json-stat-metadata.json` and the manifest, and writes `scripts/data-update-changelog.txt` for a person to review                                                                            |
-| 4    | `npm run data:generate`     | `generate-data.ts`         | Builds the JSON-stat cube from every dataset marked `include` in `scripts/config/manifest_metadata.csv`, in manifest order (which is the taxonomy order). Also writes the metadata-only cube, summary stats and the areas-in-data lookup |
-| 5    | `npm run data:spreadsheets` | `generate-spreadsheets.ts` | Writes the "all datasets" XLSX files (one for the UK, one per area type), CSV and CSVW, using the **back end's own** filtering and formatting code                                                                                       |
-| 6    | `npm run meta:sitemap`      | `generate-sitemap.ts`      | Writes `static/sitemap.xml` from the areas list and indicator metadata                                                                                                                                                                   |
+| 1    | `npm run data:download`     | `download-data.ts`         | Clones the data repo at the branch (and optionally commit) named in `scripts/config/data-repo-version.json` into `scripts/raw-data/`                                                                                                     |
+| 2    | `npm run data:checks`       | `preprocessing-checks.ts`  | Compares the incoming data (modified dates and geography codes from each CSVW metadata file) with the current `json-stat-metadata.json` and the manifest, and writes `scripts/data-update-changelog.txt` for a person to review          |
+| 3    | `npm run data:generate`     | `generate-data.ts`         | Builds the JSON-stat cube from every dataset marked `include` in `scripts/config/manifest_metadata.csv`, in manifest order (which is the taxonomy order). Also writes the metadata-only cube, summary stats and the areas-in-data lookup |
+| 4    | `npm run data:spreadsheets` | `generate-spreadsheets.ts` | Writes the "all datasets" XLSX files (one for the UK, one per area type), CSV and CSVW, using the **back end's own** filtering and formatting code                                                                                       |
+| 5    | `npm run meta:sitemap`      | `generate-sitemap.ts`      | Writes `static/sitemap.xml` from the areas list and indicator metadata                                                                                                                                                                   |
 
-Steps 1–3 are `npm run data:ingest`, and steps 4–6 are `npm run data:build`. Between them, a person
+Steps 1–2 are `npm run data:ingest`, and steps 3–5 are `npm run data:build`. Between them, a person
 reads the changelog and edits the manifest.
+
+`npm run data:metadata` (`generate-metadata.ts`, which infers CSVW metadata from the raw CSVs using
+`util/config.ts`) is no longer part of `data:ingest`: the data repo now supplies each dataset's
+CSVW metadata. It reads `timestamps.json`, which `data:download` no longer writes, and it
+would overwrite the supplied files.
 
 `npm run meta:redirects` (`make-redirects.ts`) turns `scripts/config/slug_changes.csv` into
 `indicator_redirects.json`, so that old indicator URLs redirect to renamed ones.
@@ -286,7 +291,8 @@ different jobs:
 
 - `geoLevels`: the levels data is shown at (`ctry`, `rgn`, `cauth`, `utla`, `ltla`). These are also
   the areas with indicator pages.
-- `geoLevelsNav`: the levels used to browse between areas, down to output areas.
+- `geoLevelsNav`: the levels used to browse between areas, down to output areas. The area page
+  also uses it to choose which child-area groups from `/geo/lookup/{code}` to show.
 - `geoLevelsIndexed`: area types search engines may index.
 - `geoLevelsNamed` and `geoLevelsAll`: mutually exclusive types for search and selection.
 

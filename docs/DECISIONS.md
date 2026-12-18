@@ -16,6 +16,14 @@ Earlier history is in git.
   served as static files from `/files/{file}`, rather than generated per request. The script uses
   the API's own `filterIndicators`/`filterDatasets`/`generateXLSX`/`generateCSV`, so the files match
   what the API would return.
+- 20 Aug 2026: the data repo started supplying each dataset's CSVW metadata
+  (`{dataset}.csv-metadata.json`), including its data and metadata modified dates. So
+  `download-data.ts` no longer records each file's last git commit date in `timestamps.json` (that
+  code is commented out).
+- 1 Sep 2026: `data:ingest` no longer runs `data:metadata` (`generate-metadata.ts`), which used to
+  write the CSVW metadata and would now overwrite the supplied files. `preprocessing-checks.ts` and
+  `generate-data.ts` take the modified dates from the metadata's
+  `metadata.dataModified`/`metadataModified`.
 
 ## API and back end
 
@@ -193,6 +201,9 @@ The request path is `+server.ts` → `getFilteredData.ts` → `filterIndicators.
   from three download links on `indicators/[code]/+page.svelte`. It chooses the route by the type of
   `indicator`, not its length: a string goes to the single-indicator route, and any array (even with
   one item) to the multi-indicator route.
+- 2 Dec 2026: with the 2026 geography update (`ap-geos/v5`), `/geo/lookup/{code}` returns the
+  upstream area metadata as is, with children already grouped by level, instead of regrouping them
+  with `groupAreasByLevel(…, 'nav')`. The area page filters the groups to `geoLevelsNav` itself.
 
 ## Build and deploy
 
@@ -213,3 +224,8 @@ The request path is `+server.ts` → `getFilteredData.ts` → `filterIndicators.
   caused by caching. We won't go back to serving assets separately: the app is already served from
   behind Cloudflare, so splitting out the assets added complexity for no real benefit. The
   `Makefile` and `Dockerfile` still contain the switch, to be removed (see ROADMAP.md).
+
+- 8 Dec 2026: `paths.relative` is `false` in `svelte.config.js`, so SvelteKit writes absolute links.
+  The upstream proxy serves URLs containing `//` without redirecting, and relative links resolved
+  against such a URL spread the `//` across the site. A script in `src/app.html` also redirects any
+  path containing `//` to the collapsed path.
