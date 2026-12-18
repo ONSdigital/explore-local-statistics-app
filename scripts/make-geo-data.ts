@@ -88,13 +88,14 @@ for (const key of objectKeys) list[key] = {};
 for (let i = 0; i < listRaw.length; i++) {
 	const row = listRaw[i];
 	if (!row.end) {
-		// Only include current areas in list
+		// Only include current areas in list. Object keys are indexed by position in the list, not in listRaw
+		const listIndex = list.areacd.length;
 		for (const key of arrayKeys) {
 			if (key !== 'parentcd' || includeParent.has(row.areacd.slice(0, 3))) list[key].push(row[key]);
 			else list[key].push(null);
 		}
 		for (const key of objectKeys) {
-			if (row[key]) list[key][i] = row[key];
+			if (row[key]) list[key][listIndex] = row[key];
 		}
 	}
 }
