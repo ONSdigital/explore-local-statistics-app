@@ -7,6 +7,7 @@
 
 <script lang="ts">
 	import { page } from '$app/state';
+	import { asset } from '$app/paths';
 	import { afterNavigate } from '$app/navigation';
 	import {
 		AnalyticsBanner,
@@ -58,7 +59,7 @@
 	<meta name="description" content={page.data.description} />
 	<meta property="og:description" content={page.data.description} />
 	<meta property="og:description" content={page.data.description} />
-	<meta property="og:image" content="{page.url.origin}/img/og.png" />
+	<meta property="og:image" content={new URL(asset('/img/og.png'), page.url.origin).href} />
 	<meta property="og:image:type" content="image/png" />
 </svelte:head>
 

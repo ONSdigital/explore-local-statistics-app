@@ -63,7 +63,9 @@ function processColumns(k, metaLookup, columnValues, id, size, role, dimension) 
 	id.push(k);
 	size.push(values.length);
 
-	dimension[k] = { label: k === 'measure' ? 'Measure' : row.titles[row.titles.length - 1] };
+	dimension[k] = {
+		label: k === 'measure' ? 'Measure' : ([row?.titles].flat().at(-1) ?? k)
+	};
 
 	// add slugified labels for age and sex
 	if (['age', 'sex'].includes(k)) {
@@ -80,9 +82,7 @@ function processColumns(k, metaLookup, columnValues, id, size, role, dimension) 
 
 	// if it is 'measure' get the names for measure from the metadata
 	if (k === 'measure') {
-		const lookup = new Map(
-			metaLookup.objects().map((d) => [d.name, d.titles[d.titles.length - 1]])
-		);
+		const lookup = new Map(metaLookup.objects().map((d) => [d.name, [d.titles].flat().at(-1)]));
 		dimension[k].category.label = Object.fromEntries(values.map((d) => [d, lookup.get(d)]));
 	}
 	// if role metadata exists (currently just areacd and period), add it
@@ -97,6 +97,7 @@ function indicatorToCube(indicator, t, meta_data, tableSchema, dataset_name) {
 	console.log('Processing', indicator, '........');
 	// filter file-level metadata to be indicator level
 	const meta_indicator = meta_data.metadata.indicators.find((d) => d.code === indicator);
+
 	const manifest_metadata_indicator = manifest_metadata
 		.filter(aq.escape((d) => d.dataset === dataset_name && d.code === indicator))
 		.objects();
@@ -115,9 +116,9 @@ function indicatorToCube(indicator, t, meta_data, tableSchema, dataset_name) {
 			topic: manifest_metadata_indicator[0].topic,
 			subTopic: manifest_metadata_indicator[0].subTopic,
 			description: longDescription,
-			// source: meta_data.metadata.source,
+			source: meta_data.metadata.source,
 			slug: manifest_metadata_indicator[0].slug,
-			dataModified: meta_data['dc:modified'],
+			dataModified: meta_data.metadata.dataModified,
 			metadataModified: meta_data.metadata.metadataModified,
 			...restOfMetadata,
 			experimentalStatistic: meta_data.metadata.experimentalStatistic,
@@ -247,6 +248,7 @@ function validateIndicators(dataFolders, manifestMetadata) {
 		);
 	}
 }
+
 function processFile(file) {
 	const data_file = file.replace(`${RAW_DATA_DIR}`, '');
 	if (!fs.existsSync(`${RAW_DATA_DIR}${data_file}`))
@@ -275,15 +277,13 @@ function processFile(file) {
 		.select(['areacd', 'areanm'])
 		.dedupe('areacd');
 
-	// get the column titles of those columns we want to suppress
-	const suppressedCols = tableSchema.filter((d) => d.suppressOutput).map((d) => d.titles[0]);
+	const rawHeader = (d: any) => (Array.isArray(d.titles) ? d.titles[0] : d.name);
+	const suppressedCols = tableSchema.filter((d) => d.suppressOutput).map(rawHeader);
 
-	//  rename the columns in data using the information in tableschema
-	// (name is the target title, the first value of titles is the existing column name in the csv)
 	const varNames = Object.fromEntries(
 		tableSchema
-			.filter((d) => !suppressedCols.includes(d.titles[0])) // remove columns we are deselecting from this
-			.map((d) => [d.titles[0], d.name])
+			.filter((d) => !suppressedCols.includes(rawHeader(d)))
+			.map((d) => [rawHeader(d), d.name])
 	);
 
 	indicator_data = indicator_data

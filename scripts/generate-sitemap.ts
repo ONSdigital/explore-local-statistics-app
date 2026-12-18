@@ -46,21 +46,24 @@ const outro = `</urlset>`;
 
 const paths: string[] = [];
 
-paths.push('https://ons.gov.uk/explore-local-statistics/');
-paths.push('https://ons.gov.uk/explore-local-statistics/areas/');
-paths.push('https://ons.gov.uk/explore-local-statistics/indicators/');
+paths.push('https://www.ons.gov.uk/explore-local-statistics/');
+paths.push('https://www.ons.gov.uk/explore-local-statistics/areas');
+paths.push('https://www.ons.gov.uk/explore-local-statistics/indicators');
 
 Object.keys(sitemapData).forEach((d) => {
 	if (d == 'areas') {
 		sitemapData[d].forEach((e) => {
 			paths.push(
-				'https://ons.gov.uk/explore-local-statistics/areas/' + e.areacd + '-' + slugify(e.areanm)
+				'https://www.ons.gov.uk/explore-local-statistics/areas/' +
+					e.areacd +
+					'-' +
+					slugify(e.areanm)
 			);
 		});
 	} else if (d == 'areas-with-indicators') {
 		sitemapData[d].forEach((e) => {
 			paths.push(
-				'https://ons.gov.uk/explore-local-statistics/areas/' +
+				'https://www.ons.gov.uk/explore-local-statistics/areas/' +
 					e.areacd +
 					'-' +
 					slugify(e.areanm) +
@@ -69,7 +72,7 @@ Object.keys(sitemapData).forEach((d) => {
 		});
 	} else {
 		sitemapData[d].forEach((f) => {
-			paths.push('https://ons.gov.uk/explore-local-statistics/indicators/' + f);
+			paths.push('https://www.ons.gov.uk/explore-local-statistics/indicators/' + f);
 		});
 	}
 });
