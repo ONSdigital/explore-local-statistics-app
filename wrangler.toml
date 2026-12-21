@@ -10,15 +10,15 @@ compatibility_flags = ["nodejs_compat"]
 workers_dev = true
 
 # Path-based routing on the existing proxied hostname: only these paths go to the Worker, everything
-# else on sandbox.onsdigital.co.uk still goes to the existing origin. The app must be built with a
+# else on www.sandbox.onsdigital.co.uk still goes to the existing origin. The app must be built with a
 # matching base path (SVELTEKIT_BASE_PATH=/els-test build variable in Workers Builds), because routes
 # do not rewrite the path. Two patterns so /els-testing etc. don't match.
 [[routes]]
-pattern = "sandbox.onsdigital.co.uk/els-test"
+pattern = "www.sandbox.onsdigital.co.uk/els-test"
 zone_name = "sandbox.onsdigital.co.uk"
 
 [[routes]]
-pattern = "sandbox.onsdigital.co.uk/els-test/*"
+pattern = "www.sandbox.onsdigital.co.uk/els-test/*"
 zone_name = "sandbox.onsdigital.co.uk"
 
 [assets]
