@@ -6,6 +6,21 @@ compatibility_date = "2026-12-01"
 # needed for node:stream (API routes), process.env (logger) etc.
 compatibility_flags = ["nodejs_compat"]
 
+# Defining routes turns workers.dev off by default, so keep it on explicitly.
+workers_dev = true
+
+# Path-based routing on the existing proxied hostname: only these paths go to the Worker, everything
+# else on sandbox.onsdigital.co.uk still goes to the existing origin. The app must be built with a
+# matching base path (SVELTEKIT_BASE_PATH=/els-test build variable in Workers Builds), because routes
+# do not rewrite the path. Two patterns so /els-testing etc. don't match.
+[[routes]]
+pattern = "sandbox.onsdigital.co.uk/els-test"
+zone_name = "sandbox.onsdigital.co.uk"
+
+[[routes]]
+pattern = "sandbox.onsdigital.co.uk/els-test/*"
+zone_name = "sandbox.onsdigital.co.uk"
+
 [assets]
 # adapter-cloudflare's read() and the SvelteKit worker expect the binding to be called ASSETS
 binding = "ASSETS"

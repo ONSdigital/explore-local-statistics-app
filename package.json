@@ -9,7 +9,7 @@
 	"scripts": {
 		"dev": "vite dev",
 		"build": "vite build",
-		"build:cloudflare": "export SVELTEKIT_BASE_PATH=/explore-local-statistics SVELTEKIT_CLOUDFLARE=1 && vite build && node scripts/cloudflare-postbuild.mjs",
+		"build:cloudflare": "export SVELTEKIT_BASE_PATH=${SVELTEKIT_BASE_PATH:-/explore-local-statistics} SVELTEKIT_CLOUDFLARE=1 && vite build && node scripts/cloudflare-postbuild.mjs",
 		"preview": "vite preview",
 		"test": "npm run test:unit",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
