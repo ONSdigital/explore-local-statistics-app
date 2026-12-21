@@ -1,0 +1,12 @@
+# Cloudflare Workers (static assets) config (trial). Only used by `wrangler` / Workers Builds;
+# the EKS/Docker deployment ignores it.
+name = "explore-local-statistics-app"
+main = ".svelte-kit/cloudflare/_worker.js"
+compatibility_date = "2026-12-01"
+# needed for node:stream (API routes), process.env (logger) etc.
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+# adapter-cloudflare's read() and the SvelteKit worker expect the binding to be called ASSETS
+binding = "ASSETS"
+directory = ".svelte-kit/cloudflare"

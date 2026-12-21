@@ -9,6 +9,7 @@
 	"scripts": {
 		"dev": "vite dev",
 		"build": "vite build",
+		"build:cloudflare": "export SVELTEKIT_BASE_PATH=/explore-local-statistics SVELTEKIT_CLOUDFLARE=1 && vite build && node scripts/cloudflare-postbuild.mjs",
 		"preview": "vite preview",
 		"test": "npm run test:unit",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
@@ -38,6 +39,7 @@
 		"@onsvisual/svelte-components": "^1.1.35",
 		"@onsvisual/svelte-maps": "^2.0.3",
 		"@playwright/test": "^1.28.1",
+		"@sveltejs/adapter-cloudflare": "^7.2.10",
 		"@sveltejs/adapter-node": "^5.5.4",
 		"@sveltejs/adapter-vercel": "^6.3.3",
 		"@sveltejs/kit": "^2.60.1",
