@@ -1,27 +1,51 @@
-# Cloudflare Workers (static assets) config (trial). Only used by `wrangler` / Workers Builds;
-# the EKS/Docker deployment ignores it.
-name = "explore-local-statistics-app"
+# Cloudflare Workers (static assets) config (trial). Only used by `wrangler`; the EKS/Docker
+# deployment ignores it. Deployed by .github/workflows/cloudflare.yml:
+#
+#   any other branch -> `wrangler preview --env=bleed`    -> <branch>.preview.bleed.onsdigital.co.uk
+#   develop          -> `wrangler deploy --env=sandbox`    -> www.sandbox.onsdigital.co.uk/els-test
+#   main             -> `wrangler deploy --env=staging`    -> www.staging.onsdigital.co.uk/els-test
+#   tag v*           -> `wrangler deploy --env=production` -> www.ons.gov.uk/els-test
+#
+# Ownership: the four Workers, their routes and the bleed Preview custom domain are managed by
+# Terraform in ONSdigital/dp-infra-cloudflare-stack (one zone dir per environment). Wrangler only
+# uploads code (versions, deployments and Previews). Do NOT add `route`/`routes` here: wrangler deploy
+# replaces a Worker's routes with whatever this file contains, which would fight Terraform. With no
+# routes keys, wrangler leaves them alone.
+#
+# Routes do not rewrite the path, so the app must be built with a base path matching the Terraform
+# route patterns (SVELTEKIT_BASE_PATH, set in the workflow).
+#
+# Inherited by every environment: main, compatibility_*, workers_dev, assets.
+# NOT inherited (set per environment): name, previews.
+
+# Top-level values are the defaults for every environment. `name` is set to the sandbox Worker so a
+# bare `wrangler deploy` (no --env) targets sandbox instead of creating an unmanaged Worker.
+name = "explore-local-statistics-app-sandbox"
 main = ".svelte-kit/cloudflare/_worker.js"
 compatibility_date = "2026-12-01"
 # needed for node:stream (API routes), process.env (logger) etc.
 compatibility_flags = ["nodejs_compat"]
 
-# Explicitly disabling `.dev` domains in preference for using the zone domains
+# workers.dev is off; matches `subdomain.enabled = false` on the Terraform cloudflare_worker. Preview
+# URLs (`preview_urls`) are left unset so wrangler doesn't change the Terraform-managed setting.
 workers_dev = false
-
-# Path-based routing on the existing proxied hostname: only these paths go to the Worker, everything
-# else on www.sandbox.onsdigital.co.uk still goes to the existing origin. The app must be built with a
-# matching base path (SVELTEKIT_BASE_PATH=/els-test build variable in Workers Builds), because routes
-# do not rewrite the path. Two patterns so /els-testing etc. don't match.
-[[routes]]
-pattern = "www.sandbox.onsdigital.co.uk/els-test"
-zone_name = "sandbox.onsdigital.co.uk"
-
-[[routes]]
-pattern = "www.sandbox.onsdigital.co.uk/els-test/*"
-zone_name = "sandbox.onsdigital.co.uk"
 
 [assets]
 # adapter-cloudflare's read() and the SvelteKit worker expect the binding to be called ASSETS
 binding = "ASSETS"
 directory = ".svelte-kit/cloudflare"
+
+[env.bleed]
+name = "explore-local-statistics-app-bleed"
+# Required for `wrangler preview`. The app has no vars or bindings besides ASSETS (top level only),
+# so it is empty.
+previews = {}
+
+[env.sandbox]
+name = "explore-local-statistics-app-sandbox"
+
+[env.staging]
+name = "explore-local-statistics-app-staging"
+
+[env.production]
+name = "explore-local-statistics-app-production"

@@ -1,0 +1,151 @@
+name: Cloudflare deploy
+
+# Builds the app for Cloudflare Workers and deploys it with Wrangler (see wrangler.toml). The Workers,
+# routes and Preview domain are created by Terraform in ONSdigital/dp-infra-cloudflare-stack and must
+# exist before this runs; this workflow only uploads code.
+#
+#   tag v*         -> production -> www.ons.gov.uk/els-test
+#   main           -> staging    -> www.staging.onsdigital.co.uk/els-test
+#   develop        -> sandbox    -> www.sandbox.onsdigital.co.uk/els-test
+#   any other branch -> bleed preview -> <branch>.preview.bleed.onsdigital.co.uk/els-test
+#
+# When a deploy is skipped (the job shows as skipped, with the reason in the run summary):
+#   - The pushed commit doesn't contain this file (GitHub never runs the workflow), so existing
+#     branches aren't built until they merge it in.
+#   - The branch doesn't have the Cloudflare build files (wrangler.toml and the build:cloudflare
+#     npm script).
+#   - The target environment isn't listed in the CLOUDFLARE_ENABLED_ENVIRONMENTS repository
+#     variable, space separated, e.g. "bleed" or "bleed sandbox staging production". Unset means
+#     nothing deploys. This lets the environments be switched on one at a time as their Workers are
+#     created in Terraform.
+#   - Dependabot branches are ignored: Dependabot runs can't read environment secrets.
+
+on:
+  push:
+    branches: ['**', '!dependabot/**']
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+env:
+  # Routes don't rewrite the path, so this must match the route patterns in wrangler.toml.
+  SVELTEKIT_BASE_PATH: /els-test
+
+jobs:
+  target:
+    name: Resolve target
+    runs-on: ubuntu-latest
+    outputs:
+      environment: ${{ steps.resolve.outputs.environment }}
+      wrangler_args: ${{ steps.resolve.outputs.wrangler_args }}
+      url: ${{ steps.resolve.outputs.url }}
+      deploy: ${{ steps.ready.outputs.ready == 'true' && steps.resolve.outputs.enabled == 'true' }}
+    steps:
+      # Only the two files the readiness check needs
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            wrangler.toml
+            package.json
+          sparse-checkout-cone-mode: false
+
+      - id: ready
+        name: Check the branch is Cloudflare-ready
+        run: |
+          set -euo pipefail
+          if [ -f wrangler.toml ] && node -e 'process.exit(require("./package.json").scripts?.["build:cloudflare"] ? 0 : 1)'; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Skipped: branch is not Cloudflare-ready (needs wrangler.toml and the build:cloudflare npm script)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - id: resolve
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          ENABLED_ENVIRONMENTS: ${{ vars.CLOUDFLARE_ENABLED_ENVIRONMENTS }}
+        run: |
+          set -euo pipefail
+          if [ "$REF_TYPE" = "tag" ]; then
+            environment=production
+            wrangler_args="deploy --env=production"
+            url="https://www.ons.gov.uk${SVELTEKIT_BASE_PATH}/"
+          elif [ "$REF_NAME" = "main" ]; then
+            environment=staging
+            wrangler_args="deploy --env=staging"
+            url="https://www.staging.onsdigital.co.uk${SVELTEKIT_BASE_PATH}/"
+          elif [ "$REF_NAME" = "develop" ]; then
+            environment=sandbox
+            wrangler_args="deploy --env=sandbox"
+            url="https://www.sandbox.onsdigital.co.uk${SVELTEKIT_BASE_PATH}/"
+          else
+            # Preview names become a DNS label: lowercase a-z, 0-9 and '-', max 63 chars.
+            name=$(printf '%s' "$REF_NAME" | tr '[:upper:]' '[:lower:]' \
+              | sed -E 's/[^a-z0-9]+/-/g; s/^-+//' | cut -c1-50 | sed -E 's/-+$//')
+            if [ -z "$name" ]; then
+              echo "::error::Branch name '$REF_NAME' gives an empty preview name"
+              exit 1
+            fi
+            environment=bleed
+            wrangler_args="preview --env=bleed --name=$name"
+            url="https://${name}.preview.bleed.onsdigital.co.uk${SVELTEKIT_BASE_PATH}/"
+          fi
+          enabled=false
+          for e in $ENABLED_ENVIRONMENTS; do
+            [ "$e" = "$environment" ] && enabled=true
+          done
+          {
+            echo "environment=$environment"
+            echo "wrangler_args=$wrangler_args"
+            echo "url=$url"
+            echo "enabled=$enabled"
+          } >> "$GITHUB_OUTPUT"
+          echo "$REF_TYPE '$REF_NAME' -> $environment: wrangler $wrangler_args" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$enabled" != true ]; then
+            echo "Skipped: '$environment' is not in the CLOUDFLARE_ENABLED_ENVIRONMENTS repository variable ('${ENABLED_ENVIRONMENTS}')" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  deploy:
+    name: Deploy (${{ needs.target.outputs.environment }})
+    needs: target
+    if: needs.target.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    # GitHub environments give a deployment history per target and allow protection rules
+    # (e.g. required reviewers on production). They are created automatically on first use.
+    environment:
+      name: ${{ needs.target.outputs.environment }}
+      url: ${{ needs.target.outputs.url }}
+    # Persistent environments deploy one at a time in push order; a newer push to the same preview
+    # branch cancels the older run.
+    concurrency:
+      group: cloudflare-${{ needs.target.outputs.environment == 'bleed' && github.ref || needs.target.outputs.environment }}
+      cancel-in-progress: ${{ needs.target.outputs.environment == 'bleed' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run build:cloudflare
+
+      - name: wrangler ${{ needs.target.outputs.wrangler_args }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_ARGS: ${{ needs.target.outputs.wrangler_args }}
+          URL: ${{ needs.target.outputs.url }}
+        run: |
+          # WRANGLER_ARGS is built from fixed strings and a sanitised branch name, so word splitting
+          # is intended here.
+          # shellcheck disable=SC2086
+          npx wrangler $WRANGLER_ARGS
+          echo "Deployed: $URL" >> "$GITHUB_STEP_SUMMARY"
