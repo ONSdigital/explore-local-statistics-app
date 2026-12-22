@@ -4,9 +4,8 @@ name: Cloudflare deploy
 # routes and Preview domain are created by Terraform in ONSdigital/dp-infra-cloudflare-stack and must
 # exist before this runs; this workflow only uploads code.
 #
-#   tag v*         -> production -> www.ons.gov.uk/els-test
-#   main           -> staging    -> www.staging.onsdigital.co.uk/els-test
-#   develop        -> sandbox    -> www.sandbox.onsdigital.co.uk/els-test
+#   main             -> production    -> www.ons.gov.uk/els-test
+#   develop          -> sandbox       -> www.sandbox.onsdigital.co.uk/els-test
 #   any other branch -> bleed preview -> <branch>.preview.bleed.onsdigital.co.uk/els-test
 #
 # When a deploy is skipped (the job shows as skipped, with the reason in the run summary):
@@ -15,7 +14,7 @@ name: Cloudflare deploy
 #   - The branch doesn't have the Cloudflare build files (wrangler.toml and the build:cloudflare
 #     npm script).
 #   - The target environment isn't listed in the CLOUDFLARE_ENABLED_ENVIRONMENTS repository
-#     variable, space separated, e.g. "bleed" or "bleed sandbox staging production". Unset means
+#     variable, space separated, e.g. "bleed" or "bleed sandbox production". Unset means
 #     nothing deploys. This lets the environments be switched on one at a time as their Workers are
 #     created in Terraform.
 #   - Dependabot branches are ignored: Dependabot runs can't read environment secrets.
@@ -23,7 +22,6 @@ name: Cloudflare deploy
 on:
   push:
     branches: ['**', '!dependabot/**']
-    tags: ['v*']
 
 permissions:
   contents: read
@@ -64,19 +62,14 @@ jobs:
 
       - id: resolve
         env:
-          REF_TYPE: ${{ github.ref_type }}
           REF_NAME: ${{ github.ref_name }}
           ENABLED_ENVIRONMENTS: ${{ vars.CLOUDFLARE_ENABLED_ENVIRONMENTS }}
         run: |
           set -euo pipefail
-          if [ "$REF_TYPE" = "tag" ]; then
+          if [ "$REF_NAME" = "main" ]; then
             environment=production
             wrangler_args="deploy --env=production"
             url="https://www.ons.gov.uk${SVELTEKIT_BASE_PATH}/"
-          elif [ "$REF_NAME" = "main" ]; then
-            environment=staging
-            wrangler_args="deploy --env=staging"
-            url="https://www.staging.onsdigital.co.uk${SVELTEKIT_BASE_PATH}/"
           elif [ "$REF_NAME" = "develop" ]; then
             environment=sandbox
             wrangler_args="deploy --env=sandbox"
@@ -103,7 +96,7 @@ jobs:
             echo "url=$url"
             echo "enabled=$enabled"
           } >> "$GITHUB_OUTPUT"
-          echo "$REF_TYPE '$REF_NAME' -> $environment: wrangler $wrangler_args" >> "$GITHUB_STEP_SUMMARY"
+          echo "branch '$REF_NAME' -> $environment: wrangler $wrangler_args" >> "$GITHUB_STEP_SUMMARY"
           if [ "$enabled" != true ]; then
             echo "Skipped: '$environment' is not in the CLOUDFLARE_ENABLED_ENVIRONMENTS repository variable ('${ENABLED_ENVIRONMENTS}')" >> "$GITHUB_STEP_SUMMARY"
           fi
