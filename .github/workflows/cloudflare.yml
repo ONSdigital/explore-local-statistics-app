@@ -4,8 +4,9 @@ name: Cloudflare deploy
 # routes and Preview domain are created by Terraform in ONSdigital/dp-infra-cloudflare-stack and must
 # exist before this runs; this workflow only uploads code.
 #
-#   main             -> production    -> www.ons.gov.uk/els-test
-#   develop          -> sandbox       -> www.sandbox.onsdigital.co.uk/els-test
+#   tag v*         -> production -> www.ons.gov.uk/els-test
+#   main           -> staging    -> www.staging.onsdigital.co.uk/els-test
+#   develop        -> sandbox    -> www.sandbox.onsdigital.co.uk/els-test
 #   any other branch -> bleed preview -> <branch>.preview.bleed.onsdigital.co.uk/els-test
 #
 # When a deploy is skipped (the job shows as skipped, with the reason in the run summary):
@@ -14,7 +15,7 @@ name: Cloudflare deploy
 #   - The branch doesn't have the Cloudflare build files (wrangler.toml and the build:cloudflare
 #     npm script).
 #   - The target environment isn't listed in the CLOUDFLARE_ENABLED_ENVIRONMENTS repository
-#     variable, space separated, e.g. "bleed" or "bleed sandbox production". Unset means
+#     variable, space separated, e.g. "bleed" or "bleed sandbox staging production". Unset means
 #     nothing deploys. This lets the environments be switched on one at a time as their Workers are
 #     created in Terraform.
 #   - Dependabot branches are ignored: Dependabot runs can't read environment secrets.
@@ -22,6 +23,7 @@ name: Cloudflare deploy
 on:
   push:
     branches: ['**', '!dependabot/**']
+    tags: ['v*']
 
 permissions:
   contents: read
@@ -41,7 +43,7 @@ jobs:
       deploy: ${{ steps.ready.outputs.ready == 'true' && steps.resolve.outputs.enabled == 'true' }}
     steps:
       # Only the two files the readiness check needs
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           sparse-checkout: |
@@ -62,14 +64,19 @@ jobs:
 
       - id: resolve
         env:
+          REF_TYPE: ${{ github.ref_type }}
           REF_NAME: ${{ github.ref_name }}
           ENABLED_ENVIRONMENTS: ${{ vars.CLOUDFLARE_ENABLED_ENVIRONMENTS }}
         run: |
           set -euo pipefail
-          if [ "$REF_NAME" = "main" ]; then
+          if [ "$REF_TYPE" = "tag" ]; then
             environment=production
             wrangler_args="deploy --env=production"
             url="https://www.ons.gov.uk${SVELTEKIT_BASE_PATH}/"
+          elif [ "$REF_NAME" = "main" ]; then
+            environment=staging
+            wrangler_args="deploy --env=staging"
+            url="https://www.staging.onsdigital.co.uk${SVELTEKIT_BASE_PATH}/"
           elif [ "$REF_NAME" = "develop" ]; then
             environment=sandbox
             wrangler_args="deploy --env=sandbox"
@@ -96,7 +103,7 @@ jobs:
             echo "url=$url"
             echo "enabled=$enabled"
           } >> "$GITHUB_OUTPUT"
-          echo "branch '$REF_NAME' -> $environment: wrangler $wrangler_args" >> "$GITHUB_STEP_SUMMARY"
+          echo "$REF_TYPE '$REF_NAME' -> $environment: wrangler $wrangler_args" >> "$GITHUB_STEP_SUMMARY"
           if [ "$enabled" != true ]; then
             echo "Skipped: '$environment' is not in the CLOUDFLARE_ENABLED_ENVIRONMENTS repository variable ('${ENABLED_ENVIRONMENTS}')" >> "$GITHUB_STEP_SUMMARY"
           fi
@@ -117,13 +124,14 @@ jobs:
       group: cloudflare-${{ needs.target.outputs.environment == 'bleed' && github.ref || needs.target.outputs.environment }}
       cancel-in-progress: ${{ needs.target.outputs.environment == 'bleed' }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24
+          # engines.node in package.json; .npmrc has engine-strict=true, so npm ci needs a match
+          node-version-file: package.json
           cache: npm
 
       - run: npm ci
