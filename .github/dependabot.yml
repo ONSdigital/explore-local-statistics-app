@@ -1,0 +1,49 @@
+# https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
+
+version: 2
+updates:
+  # npm dependencies
+  - package-ecosystem: 'npm'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+    commit-message:
+      prefix: 'chore'
+      prefix-development: 'chore'
+      include: 'scope'
+    open-pull-requests-limit: 5
+    groups:
+      npm-security-updates:
+        applies-to: security-updates
+        patterns:
+          - '*'
+      npm-version-updates:
+        applies-to: version-updates
+        patterns:
+          - '*'
+        update-types:
+          - 'minor'
+          - 'patch'
+    ignore:
+      # 8.x and later need SvelteKit 3. This ignore can be removed once moved to SvelteKit 3
+      - dependency-name: '@sveltejs/adapter-cloudflare'
+        update-types: ['version-update:semver-major']
+
+  # GitHub Actions
+  - package-ecosystem: 'github-actions'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+    commit-message:
+      prefix: 'chore'
+      prefix-development: 'chore'
+      include: 'scope'
+    groups:
+      gh-actions-security-updates:
+        applies-to: security-updates
+        patterns:
+          - '*'
+      gh-actions-updates:
+        applies-to: version-updates
+        patterns:
+          - '*'

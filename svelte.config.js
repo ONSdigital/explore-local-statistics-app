@@ -1,9 +1,15 @@
 import vercelAdapter from '@sveltejs/adapter-vercel';
 import nodeAdapter from '@sveltejs/adapter-node';
+import cloudflareAdapter from '@sveltejs/adapter-cloudflare';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 
 // custom var to specify the adapter from CI/CD
-const adapter = !!process.env.VERCEL ? vercelAdapter() : nodeAdapter();
+// (CF_PAGES is set automatically by the Cloudflare Pages build environment)
+const adapter = !!process.env.VERCEL
+	? vercelAdapter()
+	: !!process.env.CF_PAGES || !!process.env.SVELTEKIT_CLOUDFLARE
+		? cloudflareAdapter()
+		: nodeAdapter();
 // custom var to specify the app base path in production
 const basePath = process.env.SVELTEKIT_BASE_PATH || '';
 // custom var to specify the app assets path in production
